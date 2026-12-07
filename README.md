@@ -1,39 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SmrtMart frontend
 
-## Getting Started
+The Next.js storefront and admin pages for SmrtMart, an online electronics shop with prices in SEK including Swedish VAT. It talks to the SmrtMart REST API for products, cart and checkout, and handles sign-in with Better Auth.
 
-First, run the development server:
+The live site is [www.smrtmart.com](https://www.smrtmart.com).
+
+## Related repositories
+
+SmrtMart is split across several repositories:
+
+| Repository | Part |
+|---|---|
+| [smartmart-next-frontend](https://github.com/bluehawana/smartmart-next-frontend) | This repo: Next.js storefront and admin pages |
+| [smrtmart-next-cloudflare](https://github.com/bluehawana/smrtmart-next-cloudflare) | Cloudflare Workers API (Hono, D1) and auth service; includes this repo as a submodule |
+| [smrtmart-backend-go-racknerd](https://github.com/bluehawana/smrtmart-backend-go-racknerd) | Earlier REST API in Go (Gin) and PostgreSQL, run on a VPS |
+| [SmtMart-Next-Go-Mysql-Strip](https://github.com/bluehawana/SmtMart-Next-Go-Mysql-Strip) | First scaffold of the project (Next.js and Go) |
+
+## Features
+
+- Home page, product listing, product detail, search with autocomplete, product comparison and recently viewed products
+- Cart kept in the browser (Zustand with persistence) and synced with the API
+- Checkout through Stripe Checkout, with success and cancel pages
+- Prices shown with Swedish VAT (25%) broken out (`src/lib/vat.ts`)
+- Sign-in with Better Auth: email and password, magic link by email (Mailjet), Google and GitHub
+- Account and profile pages
+- Admin pages for products (create, edit), orders and users
+- About, contact, support, privacy and terms pages
+
+## Tech stack
+
+Next.js 15 (App Router), React 18, TypeScript, Tailwind CSS, Zustand, Better Auth, Stripe.js, Mailjet, Playwright. Deployable to Cloudflare Pages (`@cloudflare/next-on-pages`) or Vercel.
+
+## Running locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local    # then fill in the values
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Environment variables read by the code (names only):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_IMAGE_BASE_URL`, `NEXT_PUBLIC_APP_URL`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+- `DATABASE_URL` (PostgreSQL, used by Better Auth)
+- `BETTER_AUTH_SECRET`
+- `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+If `NEXT_PUBLIC_API_URL` is not set, the app falls back to the production API (`src/lib/config.ts`).
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+|---|---|
+| `npm run build` | Production build |
+| `npm run cf:deploy` | Build with `@cloudflare/next-on-pages` and deploy to Cloudflare Pages |
+| `npm run test:e2e` | Playwright end-to-end tests in `e2e/` (starts the dev server) |
+| `npm run test:e2e:prod` | Run the same tests against production |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Status
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# smrtmart-next-frontend
-# smrtmart-next-frontend
-# smartmart-next-frontend
+Personal project. The repository also contains working notes from development (the many `*.md` files at the root) and a few diagnostic API routes (`src/app/api/test-*`, `check-env`). Vitest is set up in `package.json`, but there are no unit tests in the repository yet.
